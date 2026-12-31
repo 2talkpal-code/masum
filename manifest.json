@@ -1,0 +1,20 @@
+{
+  "name": "NoteNest — কওমি ও আলিয়া ডিজিটাল শিক্ষাগার",
+  "short_name": "NoteNest",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f8f7",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
