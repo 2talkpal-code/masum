@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoteNest — কওমি ও আলিয়া ডিজিটাল শিক্ষাগার</title>
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --card: #ffffff;
+      --text: #16221c;
+      --muted: #5a6b62;
+      --primary: #0f766e;
+      --border: #dce5e0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px;
+    }
+    .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    input, select, button {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e6f4f1;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    form.add-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 24px;
+      display: grid;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1 style="margin:0;">NoteNest</h1>
+      <p style="margin:4px 0 0; opacity:.9;">কওমি ও আলিয়া ডিজিটাল শিক্ষাগার</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="কিতাব, বিষয় বা টপিক খুঁজুন..." style="flex:1; min-width:220px;" />
+      <select id="trackFilter">
+        <option value="all">সব ধারা</option>
+        <option value="কওমি">কওমি</option>
+        <option value="আলিয়া">আলিয়া</option>
+      </select>
+    </div>
+
+    <div id="notesGrid" class="grid"></div>
+
+    <form id="addForm" class="add-box">
+      <h3 style="margin:0;">নতুন নোট/রিসোর্স যুক্ত করুন</h3>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input id="titleInput" required placeholder="শিরোনাম (যেমন: হেদায়া নোট)" style="flex:2; min-width:200px;" />
+        <select id="trackInput">
+          <option value="কওমি">কওমি</option>
+          <option value="আলিয়া">আলিয়া</option>
+        </select>
+        <input id="subjectInput" required placeholder="বিষয় (যেমন: ফিকহ / তাফসির)" style="flex:1; min-width:160px;" />
+      </div>
+      <input id="urlInput" type="url" placeholder="PDF বা Drive লিংক (ঐচ্ছিক)" />
+      <button class="primary" type="submit" style="width:fit-content;">সংরক্ষণ করুন</button>
+    </form>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "notenest_items_v1";
+    const defaultItems = [
+      { id: 1, title: "নাহবেমীর সারসংক্ষেপ", track: "কওমি", subject: "নাহু", url: "" },
+      { id: 2, title: "উসুলুল ফিকহ নোটস", track: "আলিয়া", subject: "ফিকহ", url: "" }
+    ];
+
+    let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultItems;
+
+    const grid = document.getElementById("notesGrid");
+    const searchInput = document.getElementById("searchInput");
+    const trackFilter = document.getElementById("trackFilter");
+    const addForm = document.getElementById("addForm");
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const track = trackFilter.value;
+
+      const filtered = items.filter(item => {
+        const matchTrack = track === "all" || item.track === track;
+        const matchText = !q || `${item.title} ${item.subject} ${item.track}`.toLowerCase().includes(q);
+        return matchTrack && matchText;
+      });
+
+      grid.innerHTML = filtered.map(item => `
+        <article class="card">
+          <span class="badge">${item.track} • ${item.subject}</span>
+          <h3 style="margin:0 0 6px;">${item.title}</h3>
+          ${item.url ? `<a href="${item.url}" target="_blank" rel="noopener">রিসোর্স খুলুন →</a>` : `<span class="muted">লিংক যুক্ত নেই</span>`}
+        </article>
+      `).join("") || `<p class="muted">কোনো নোট পাওয়া যায়নি।</p>`;
+    }
+
+    addForm.addEventListener("submit", e => {
+      e.preventDefault();
+      items.unshift({
+        id: Date.now(),
+        title: document.getElementById("titleInput").value.trim(),
+        track: document.getElementById("trackInput").value,
+        subject: document.getElementById("subjectInput").value.trim(),
+        url: document.getElementById("urlInput").value.trim()
+      });
+      save();
+      render();
+      addForm.reset();
+    });
+
+    searchInput.addEventListener("input", render);
+    trackFilter.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
